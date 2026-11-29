@@ -1,0 +1,22 @@
+# Optional free backend on Render (https://render.com). The free tier sleeps when idle and its disk is
+# ephemeral, so the start command regenerates the synthetic demo data when the database is empty.
+services:
+  - type: web
+    name: loadshedding-sync-api
+    runtime: python
+    plan: free
+    rootDir: .
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: >-
+      python scripts/generate_synthetic_data.py --train &&
+      cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_EMAIL
+        value: admin@example.com
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: CORS_ORIGINS
+        value: https://YOUR-USERNAME.github.io
